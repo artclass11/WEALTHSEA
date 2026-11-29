@@ -9,6 +9,7 @@ WEALTHSEA is a visualization and data-integration project, not a market-data ven
 | Crypto | Binance public market WebSocket ticker streams | Streaming 24-hour ticker updates | None for public market streams; availability depends on regional access and provider terms |
 | US equities | Alpaca Market Data WebSocket on the IEX feed | Streaming trades when configured; coverage and entitlements depend on the user's Alpaca plan | Server-side API key and secret |
 | FX | Frankfurter v2 blended reference rates | Reference observations, usually daily or a few times per day; not executable intraday quotes | None |
+| Precious metals | Frankfurter v2 XAU/USD and XAG/USD reference rates | Reference values per troy ounce; source publication cadence | None |
 | Real estate | Configurable JSON feed contract | Depends on the connected jurisdiction-specific open dataset or licensed source | Optional server-side bearer token |
 
 ## Why the labels matter
@@ -17,6 +18,8 @@ WEALTHSEA is a visualization and data-integration project, not a market-data ven
 - The Alpaca integration subscribes to trades. It reports last-trade observations, not consolidated global equity coverage or a complete order book.
 - Frankfurter explicitly describes its data as reference rates, not live trading quotes. Its provider observations can update at different intervals.
 - Real-estate listing and transaction data are fragmented by country, region, licensing, and publication schedule. There is no assumed universal, free, real-time property feed in this project.
+
+Precious-metal values are central-bank/provider reference observations when available; they are not guaranteed real-time spot prices. Property records are validated server-side and only displayed with a source link, currency, region, and observation timestamp.
 
 The animated network is an illustration of observed market activity and connected data feeds. Its initial intensity responds to the aggregate 24-hour quote volume of the selected Binance crypto pairs only; it is not normalized against other asset classes. It must not be described as measured cross-asset capital allocation unless a future adapter supplies a validated flow dataset with a documented definition, unit, period, and source.
 

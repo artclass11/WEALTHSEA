@@ -72,7 +72,7 @@ function Header({ activeTab, onTab, liveCount }: { activeTab: Tab; onTab: (tab: 
   </header>;
 }
 
-function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, propertyStatus, turnover, activityStrength }: { liveCrypto: number; cryptoStatus: FeedStatus; equityStatus: FeedStatus; fxStatus: FeedStatus; propertyStatus: FeedStatus; turnover: number; activityStrength: number }) {
+function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, propertyStatus, commodityStatus, turnover, activityStrength }: { liveCrypto: number; cryptoStatus: FeedStatus; equityStatus: FeedStatus; fxStatus: FeedStatus; propertyStatus: FeedStatus; commodityStatus: FeedStatus; turnover: number; activityStrength: number }) {
   return <div className="flow-stage">
     <div className="stage-topline"><span>NETWORK VIEW</span><span className="stage-coordinates">SELECTED CRYPTO PAIRS · 24H QUOTE VOLUME ≈ {formatCompact(turnover)} USDT</span></div>
     <svg className="flow-svg" viewBox="0 0 820 390" role="img" aria-label="Animated network connecting stock, crypto, foreign exchange, property and commodity markets">
@@ -113,7 +113,7 @@ function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, pr
     <div className="network-node node-crypto"><span className="node-glyph">◈</span><span className="node-name">CRYPTO</span><StatusPill status={cryptoStatus} /></div>
     <div className="network-node node-fx"><span className="node-glyph">⇄</span><span className="node-name">FX MARKETS</span><StatusPill status={fxStatus} /></div>
     <div className="network-node node-property"><span className="node-glyph">⌂</span><span className="node-name">PROPERTY</span><StatusPill status={propertyStatus} /></div>
-    <div className="network-node node-commodities"><span className="node-glyph">◌</span><span className="node-name">COMMODITIES</span><StatusPill status="needs-config" /></div>
+    <div className="network-node node-commodities"><span className="node-glyph">◌</span><span className="node-name">COMMODITIES</span><StatusPill status={commodityStatus} /></div>
   </div>;
 }
 
@@ -167,7 +167,7 @@ function Overview({ data }: { data: ReturnType<typeof useMarketData> }) {
         <div><span className="eyebrow">THE BIG PICTURE</span><h2>Markets, connected.</h2></div>
         <span className="section-note">Illustrative activity network <span>01 / 04</span></span>
       </div>
-      <FlowIllustration liveCrypto={liveCrypto} cryptoStatus={data.cryptoStatus} equityStatus={data.equityStatus} fxStatus={data.fxStatus} propertyStatus={data.property.status} turnover={totalCryptoVolume} activityStrength={activityStrength} />
+      <FlowIllustration liveCrypto={liveCrypto} cryptoStatus={data.cryptoStatus} equityStatus={data.equityStatus} fxStatus={data.fxStatus} propertyStatus={data.property.status} commodityStatus={data.metalStatus} turnover={totalCryptoVolume} activityStrength={activityStrength} />
       <div className="flow-disclaimer"><span className="info-mark">i</span><span>Streams show connected market observations and activity — not verified net capital inflows or outflows. Line movement is illustrative.</span></div>
     </section>
 
@@ -188,11 +188,22 @@ function Overview({ data }: { data: ReturnType<typeof useMarketData> }) {
           {data.fxRates.length ? data.fxRates.map((rate) => <div className="fx-row" key={rate.quote}><div><strong>EUR / {rate.quote}</strong><small>Rate date · {rate.date}</small></div><strong>{rate.rate.toFixed(4)}</strong></div>) :
             <div className="empty-feed"><strong>Loading reference rates</strong><span>{data.fxMessage}</span></div>}
         </AssetCard>
+        <AssetCard title="Precious metals" eyebrow="05 / COMMODITIES" status={data.metalStatus} icon="◌" footnote="Frankfurter v2 · reference values in USD per troy ounce">
+          {data.metalRates.length ? data.metalRates.map((rate) => <div className="fx-row" key={rate.base}>
+            <div><strong>{rate.base.toUpperCase()} / {rate.quote.toUpperCase()}</strong><small>Reference date · {rate.date}</small></div>
+            <strong>{formatPrice(rate.rate, rate.quote)}</strong>
+          </div>) : <div className="empty-feed"><strong>Precious-metal rates unavailable</strong><span>{data.metalMessage}</span></div>}
+        </AssetCard>
         <AssetCard title="Real estate" eyebrow="04 / PROPERTY" status={data.property.status} icon="⌂" footnote={data.property.source ? data.property.source : data.property.message}>
-          <div className="property-placeholder">
-            <div className="property-figure"><span>{data.property.status === "live" ? String(data.property.itemCount) : "—"}</span><small>RECORDS RECEIVED</small></div>
-            <p>{data.property.status === "live" ? "Property observations connected." : "Property is local by nature. Connect a licensed or open regional dataset to see verified listings or transactions."}</p>
-          </div>
+          {data.property.items.length ? <div className="property-items">
+            {data.property.items.slice(0, 3).map((item) => <div className="fx-row" key={item.id}>
+              <div><strong>{item.label}</strong><small>{item.region} · {new Date(item.observedAt).toLocaleDateString()}</small></div>
+              <a href={item.url} target="_blank" rel="noreferrer">{formatPrice(item.price, item.currency)}</a>
+            </div>)}
+          </div> : <div className="property-placeholder">
+            <div className="property-figure"><span>—</span><small>RECORDS RECEIVED</small></div>
+            <p>{data.property.status === "connected" ? "Property source connected, but no valid records were returned." : "Property is local by nature. Connect a licensed or open regional dataset to see verified listings or transactions."}</p>
+          </div>}
         </AssetCard>
       </div>
     </section>
@@ -237,6 +248,7 @@ function DataFeeds({ data }: { data: ReturnType<typeof useMarketData> }) {
     { name: "Crypto market stream", provider: "Binance public WebSocket", status: data.cryptoStatus, cadence: "Streaming · rolling 24-hour ticker", detail: "No key required for the selected public market streams. Regional availability and provider terms apply.", endpoint: "wss://stream.binance.com:9443" },
     { name: "US equities", provider: "Alpaca IEX Market Data", status: data.equityStatus, cadence: "Streaming · last-trade observations", detail: data.equityMessage + ". Credentials are stored on the server, never in the browser.", endpoint: "wss://stream.data.alpaca.markets/v2/iex" },
     { name: "Foreign exchange", provider: "Frankfurter v2", status: data.fxStatus, cadence: "Reference · typically daily / multiple daily publications", detail: data.fxMessage + ". These are not executable intraday quotes.", endpoint: "https://api.frankfurter.dev/v2/rates" },
+    { name: "Precious metals", provider: "Frankfurter v2", status: data.metalStatus, cadence: "Reference · source publication cadence", detail: data.metalMessage + ". Values are not executable spot quotes.", endpoint: "https://api.frankfurter.dev/v2/rate/xau/usd" },
     { name: "Real estate", provider: data.property.source ?? "User-configured regional adapter", status: data.property.status, cadence: "Source-dependent · listing or transaction events", detail: data.property.message + ". Coverage and rights must be verified for each jurisdiction.", endpoint: "/api/property-feed" },
     { name: "Commodities, bonds & macro", provider: "Adapter roadmap", status: "needs-config" as FeedStatus, cadence: "Not connected in this build", detail: "Planned adapters will be added only with documented source, frequency, units and licensing.", endpoint: "—" }
   ];

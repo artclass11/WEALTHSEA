@@ -40,6 +40,49 @@ const equityFreshnessTimer = setInterval(() => {
   }
 }, 30_000);
 
+
+type PropertyRecord = {
+  id: string;
+  label: string;
+  price: number;
+  currency: string;
+  region: string;
+  observedAt: string;
+  url: string;
+};
+
+function normalizePropertyItem(value: unknown): PropertyRecord | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Record<string, unknown>;
+  if (typeof item.id !== "string" || typeof item.label !== "string" ||
+      typeof item.currency !== "string" || typeof item.region !== "string" ||
+      typeof item.observedAt !== "string" || typeof item.url !== "string") return null;
+
+  const price = typeof item.price === "number" ? item.price : Number.NaN;
+  const currency = item.currency.toUpperCase();
+  const observed = new Date(item.observedAt);
+  let link: URL;
+  try {
+    link = new URL(item.url);
+  } catch {
+    return null;
+  }
+
+  if (!item.id.trim() || !item.label.trim() || !item.region.trim() ||
+      !Number.isFinite(price) || price < 0 || !/^[A-Z]{3}$/.test(currency) ||
+      !Number.isFinite(observed.getTime()) || !["http:", "https:"].includes(link.protocol)) return null;
+
+  return {
+    id: item.id,
+    label: item.label,
+    price,
+    currency,
+    region: item.region,
+    observedAt: observed.toISOString(),
+    url: link.toString()
+  };
+}
+
 function send(client: WebSocket, payload: unknown) {
   if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(payload));
 }
@@ -164,12 +207,19 @@ async function propertyFeed(response: ServerResponse) {
       json(response, 502, { configured: true, status: "offline", message: "Property feed must return an items array" });
       return;
     }
+    const items: PropertyRecord[] = [];
+    for (const rawItem of payload.items.slice(0, 100)) {
+      const normalized = normalizePropertyItem(rawItem);
+      if (normalized) items.push(normalized);
+    }
     json(response, 200, {
       configured: true,
       status: "connected",
       source: payload.source ?? "Configured property source",
       refreshedAt: new Date().toISOString(),
-      items: payload.items.slice(0, 100)
+      itemCount: items.length,
+      message: items.length ? "Property records received from configured source" : "Endpoint reachable; no valid property records returned",
+      items
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown property feed error";

@@ -11,7 +11,7 @@ WEALTHSEA is an open-source, self-hostable visualization for watching market act
 - Animated global market-activity illustration with connected asset nodes.
 - Public Binance ticker WebSocket for selected crypto pairs.
 - Optional server-side Alpaca IEX trade stream for US equities.
-- Frankfurter reference FX rates, labelled as reference data rather than live dealing quotes.
+- Frankfurter reference FX rates and precious-metal reference values, labelled by their publication cadence rather than as live dealing quotes.
 - Configurable real-estate JSON feed contract for approved open datasets or licensed providers.
 - Per-feed connection states, timestamps, source names, and a health endpoint.
 - Docker self-hosting, CI build workflow, MIT license, and contributor/security documentation.
@@ -41,7 +41,7 @@ Restart the server. The integration subscribes to live trade observations for up
 
 ## Enable real-estate observations
 
-Property data is country- and provider-specific. There is no assumed universal real-time free listings API. Configure WEALTHSEA_PROPERTY_FEED_URL and, when needed, WEALTHSEA_PROPERTY_FEED_TOKEN on the server. The endpoint must return a JSON object with a source string and an items array. See docs/DATA-SOURCES.md for the schema and licensing requirements.
+Property data is country- and provider-specific. There is no assumed universal real-time free listings API. Configure WEALTHSEA_PROPERTY_FEED_URL and, when needed, WEALTHSEA_PROPERTY_FEED_TOKEN on the server. The endpoint must return a JSON object with a source string and an items array. Records are validated and invalid entries are discarded. See docs/DATA-SOURCES.md for the schema and licensing requirements.
 
 ## Data-source truth
 
@@ -50,6 +50,7 @@ Property data is country- and provider-specific. There is no assumed universal r
 | Crypto | Binance public market streams | Streaming 24-hour ticker observations |
 | Equities | Alpaca IEX, optional | Last-trade events for configured US symbols |
 | FX | Frankfurter v2 | Blended reference rates; usually daily or a few times per day |
+| Precious metals | Frankfurter v2 | Gold and silver reference values per troy ounce; not streaming spot quotes |
 | Property | User-configured source | Only when a jurisdiction-specific adapter is configured |
 | Commodities, bonds, funds, macro | Planned adapters | Not represented as live in this build |
 

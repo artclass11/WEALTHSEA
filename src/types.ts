@@ -25,4 +25,16 @@ export interface PropertyFeedState {
   itemCount: number;
   message: string;
   refreshedAt: string | null;
+  items: PropertyRecord[];
+}
+
+
+export interface PropertyRecord {
+  id: string;
+  label: string;
+  price: number;
+  currency: string;
+  region: string;
+  observedAt: string;
+  url: string;
 }

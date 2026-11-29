@@ -5,7 +5,7 @@
 - [x] Animated cross-asset market activity illustration
 - [x] Public crypto ticker WebSocket adapter
 - [x] Optional Alpaca IEX equities trade adapter with server-side credentials
-- [x] Frankfurter FX reference-rate adapter with accurate cadence labels
+- [x] Frankfurter FX and precious-metal reference-rate adapters with accurate cadence labels
 - [x] Configurable real-estate JSON adapter contract
 - [x] Health endpoint, Docker setup, CI build, security and source documentation
 
@@ -17,7 +17,7 @@
 - [ ] Add source-level coverage metadata and regional exchange sessions
 - [ ] Add import adapters for open CSV / GeoJSON property datasets
 - [ ] Add country-specific public transaction datasets with source-by-source licensing checks
-- [ ] Add macro, rates, commodities, ETFs, bonds, and private-market adapters
+- [ ] Add industrial commodities, macro, rates, bonds, ETFs, and private-market adapters
 - [ ] Add currency conversion and cross-feed unit normalization
 
 ## Later: meaningful flow intelligence

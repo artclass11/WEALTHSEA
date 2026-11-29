@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { FeedStatus, FxRate, MarketQuote, PropertyFeedState } from "./types";
+import type { FeedStatus, FxRate, MarketQuote, PropertyFeedState, PropertyRecord } from "./types";
 import { CRYPTO_ASSETS, parseBinanceTicker } from "./marketMath";
 
 const EQUITY_NAMES: Record<string, string> = {
@@ -33,12 +33,16 @@ export function useMarketData() {
   const [fxRates, setFxRates] = useState<FxRate[]>([]);
   const [fxStatus, setFxStatus] = useState<FeedStatus>("connecting");
   const [fxMessage, setFxMessage] = useState("Loading reference rates");
+  const [metalRates, setMetalRates] = useState<FxRate[]>([]);
+  const [metalStatus, setMetalStatus] = useState<FeedStatus>("connecting");
+  const [metalMessage, setMetalMessage] = useState("Loading precious-metal reference rates");
   const [property, setProperty] = useState<PropertyFeedState>({
     status: "needs-config",
     source: null,
     itemCount: 0,
     message: "No property data source configured",
-    refreshedAt: null
+    refreshedAt: null,
+    items: []
   });
 
   useEffect(() => {
@@ -187,6 +191,42 @@ export function useMarketData() {
     };
   }, []);
 
+
+
+  useEffect(() => {
+    let stopped = false;
+    let interval: ReturnType<typeof setInterval> | undefined;
+
+    const loadMetals = async () => {
+      try {
+        const [goldResponse, silverResponse] = await Promise.all([
+          fetch("https://api.frankfurter.dev/v2/rate/xau/usd"),
+          fetch("https://api.frankfurter.dev/v2/rate/xag/usd")
+        ]);
+        if (!goldResponse.ok || !silverResponse.ok) throw new Error("Precious-metal reference source unavailable");
+        const [gold, silver] = await Promise.all([
+          goldResponse.json() as Promise<FxRate>,
+          silverResponse.json() as Promise<FxRate>
+        ]);
+        if (stopped) return;
+        setMetalRates([gold, silver].filter((rate) => Number.isFinite(rate.rate) && rate.rate > 0));
+        setMetalStatus("reference");
+        setMetalMessage("Frankfurter v2 · reference values per troy ounce");
+      } catch (error) {
+        if (stopped) return;
+        setMetalStatus("offline");
+        setMetalMessage(error instanceof Error ? error.message : "Metal reference data unavailable");
+      }
+    };
+
+    void loadMetals();
+    interval = setInterval(() => void loadMetals(), 30 * 60 * 1_000);
+    return () => {
+      stopped = true;
+      if (interval) clearInterval(interval);
+    };
+  }, []);
+
   useEffect(() => {
     let stopped = false;
 
@@ -198,17 +238,19 @@ export function useMarketData() {
           configured?: boolean;
           status?: FeedStatus;
           source?: string;
-          items?: unknown[];
+          items?: PropertyRecord[];
           message?: string;
           refreshedAt?: string;
         };
         if (stopped) return;
+        const items = Array.isArray(payload.items) ? payload.items : [];
         setProperty({
-          status: payload.status ?? (payload.configured ? "live" : "needs-config"),
+          status: payload.status ?? (payload.configured ? "connected" : "needs-config"),
           source: payload.source ?? null,
-          itemCount: Array.isArray(payload.items) ? payload.items.length : 0,
+          itemCount: items.length,
           message: payload.message ?? (payload.configured ? "Property feed connected" : "No property data source configured"),
-          refreshedAt: payload.refreshedAt ?? null
+          refreshedAt: payload.refreshedAt ?? null,
+          items
         });
       } catch {
         if (!stopped) setProperty((current) => ({ ...current, status: "offline", message: "Property adapter is unavailable" }));
@@ -232,6 +274,9 @@ export function useMarketData() {
     fxRates,
     fxStatus,
     fxMessage,
+    metalRates,
+    metalStatus,
+    metalMessage,
     property
   };
 }
