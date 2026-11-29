@@ -1,3 +1,81 @@
 # WEALTHSEA
 
-A real-time, open-source market activity observatory. Project scaffolding and implementation are being established in this repository.
+**A live observatory of market activity — across assets, regions, and economies.**
+
+WEALTHSEA is an open-source, self-hostable visualization for watching market activity move across crypto, equities, foreign exchange, property, and future asset classes. The visual network animates connected observations; the interface keeps the underlying source, update cadence, and data status visible.
+
+> Important: the animated streams visualize observed market activity. They do not represent verified net capital moving from one asset class to another. Price changes, traded volume, reference exchange rates, listing prices, and capital flows are different data types.
+
+## What is in this first build
+
+- Animated global market-activity illustration with connected asset nodes.
+- Public Binance ticker WebSocket for selected crypto pairs.
+- Optional server-side Alpaca IEX trade stream for US equities.
+- Frankfurter reference FX rates, labelled as reference data rather than live dealing quotes.
+- Configurable real-estate JSON feed contract for approved open datasets or licensed providers.
+- Per-feed connection states, timestamps, source names, and a health endpoint.
+- Docker self-hosting, CI build workflow, MIT license, and contributor/security documentation.
+
+## Start locally
+
+Requirements: Node.js 20.19+ and npm.
+
+1. Clone this repository.
+2. Copy .env.example to .env.
+3. Install dependencies: npm install
+4. Start the app: npm run dev
+5. Open http://localhost:5173
+
+The frontend runs on Vite and the API/WebSocket service runs on port 3001. Crypto and FX adapters work without private credentials. Equities and property data remain clearly marked as not configured until their server-side sources are supplied.
+
+## Enable US equities
+
+Create an Alpaca account and use credentials that have access to the IEX market-data feed. Put the credentials in the server .env file:
+
+    ALPACA_API_KEY=your_key
+    ALPACA_SECRET_KEY=your_secret
+    ALPACA_SYMBOLS=AAPL,MSFT,NVDA,SPY,QQQ
+
+Restart the server. The integration subscribes to live trade observations for up to 30 configured symbols. Feed coverage and entitlement depend on the Alpaca account. Never put these credentials in browser variables or commit them to Git.
+
+## Enable real-estate observations
+
+Property data is country- and provider-specific. There is no assumed universal real-time free listings API. Configure WEALTHSEA_PROPERTY_FEED_URL and, when needed, WEALTHSEA_PROPERTY_FEED_TOKEN on the server. The endpoint must return a JSON object with a source string and an items array. See docs/DATA-SOURCES.md for the schema and licensing requirements.
+
+## Data-source truth
+
+| Class | Provider | What the first build shows |
+| --- | --- | --- |
+| Crypto | Binance public market streams | Streaming 24-hour ticker observations |
+| Equities | Alpaca IEX, optional | Last-trade events for configured US symbols |
+| FX | Frankfurter v2 | Blended reference rates; usually daily or a few times per day |
+| Property | User-configured source | Only when a jurisdiction-specific adapter is configured |
+| Commodities, bonds, funds, macro | Planned adapters | Not represented as live in this build |
+
+Each source has its own update cadence and market coverage. See docs/DATA-SOURCES.md.
+
+## Self-host with Docker
+
+    cp .env.example .env
+    docker compose up --build -d
+
+Open http://localhost:3001. Configure optional providers in .env before starting.
+
+## Project structure
+
+- src/ — React interface and browser data adapters
+- server/ — Node API, Alpaca stream proxy, property feed proxy
+- docs/ — architecture, data-source notes, roadmap
+- .github/workflows/ — CI build
+
+## Open source
+
+WEALTHSEA is released under the MIT License. Provider APIs, datasets, logos, and market data remain subject to their own terms and licenses. See LICENSE and docs/DATA-SOURCES.md.
+
+## Roadmap
+
+The next milestones are historical context, stale-data detection, open property-data imports, additional regional market adapters, and — only when reliable datasets are available — rigorously defined capital-flow visualizations. See docs/ROADMAP.md.
+
+## Disclaimer
+
+WEALTHSEA is an information and visualization project, not investment, legal, tax, or real-estate advice. Data can be delayed, incomplete, revised, or unavailable. Verify important figures with the original provider before acting.
