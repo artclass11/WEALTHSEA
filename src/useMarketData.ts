@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FeedStatus, FxRate, MarketQuote, PropertyFeedState } from "./types";
-
-const CRYPTO = [
-  { symbol: "BTCUSDT", name: "Bitcoin", short: "BTC" },
-  { symbol: "ETHUSDT", name: "Ethereum", short: "ETH" },
-  { symbol: "SOLUSDT", name: "Solana", short: "SOL" },
-  { symbol: "BNBUSDT", name: "BNB", short: "BNB" },
-  { symbol: "XRPUSDT", name: "XRP", short: "XRP" }
-];
+import { CRYPTO_ASSETS, parseBinanceTicker } from "./marketMath";
 
 const EQUITY_NAMES: Record<string, string> = {
   AAPL: "Apple",
@@ -17,12 +10,12 @@ const EQUITY_NAMES: Record<string, string> = {
   QQQ: "Nasdaq 100 ETF"
 };
 
-const STREAMS = CRYPTO.map((item) => item.symbol.toLowerCase() + "@ticker").join("/");
+const STREAMS = CRYPTO_ASSETS.map((item) => item.symbol.toLowerCase() + "@ticker").join("/");
 const BINANCE_URL = "wss://stream.binance.com:9443/stream?streams=" + STREAMS;
 
 export function useMarketData() {
   const [cryptoQuotes, setCryptoQuotes] = useState<MarketQuote[]>(
-    CRYPTO.map((item) => ({
+    CRYPTO_ASSETS.map((item) => ({
       symbol: item.short,
       name: item.name,
       price: null,
@@ -73,22 +66,8 @@ export function useMarketData() {
         lastMessageAt = Date.now();
         try {
           const message = JSON.parse(String(event.data)) as { data?: Record<string, unknown> };
-          const tick = message.data;
-          if (!tick || typeof tick.s !== "string") return;
-          const symbol = tick.s.replace("USDT", "");
-          const price = Number(tick.c);
-          if (!Number.isFinite(price)) return;
-
-          const quote: MarketQuote = {
-            symbol,
-            name: CRYPTO.find((item) => item.short === symbol)?.name ?? symbol,
-            price,
-            changePct: Number.isFinite(Number(tick.P)) ? Number(tick.P) : null,
-            volume: Number.isFinite(Number(tick.q)) ? Number(tick.q) : null,
-            timestamp: typeof tick.E === "number" ? new Date(tick.E).toISOString() : new Date().toISOString(),
-            source: "Binance · 24h ticker",
-            status: "live"
-          };
+          const quote = message.data ? parseBinanceTicker(message.data) : null;
+          if (!quote) return;
           setCryptoStatus("live");
           setCryptoQuotes((current) => current.map((item) => item.symbol === symbol ? quote : item));
         } catch {

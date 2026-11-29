@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useMarketData } from "./useMarketData";
 import type { FeedStatus, MarketQuote } from "./types";
+import { aggregateCryptoVolume, averagePercentChange } from "./marketMath";
 
 type Tab = "Overview" | "Markets" | "Data feeds";
 
@@ -137,11 +138,10 @@ function AssetCard({ title, eyebrow, status, children, footnote, icon }: {
 
 function Overview({ data }: { data: ReturnType<typeof useMarketData> }) {
   const liveCrypto = data.cryptoQuotes.filter((item) => item.price !== null).length;
-  const totalCryptoVolume = data.cryptoQuotes.reduce((sum, item) => sum + (item.volume ?? 0), 0);
+  const totalCryptoVolume = aggregateCryptoVolume(data.cryptoQuotes);
   const activityStrength = Math.min(1, Math.max(0, Math.log10(totalCryptoVolume + 1) / 12));
   const liveFeeds = Number(data.cryptoStatus === "live") + Number(data.equityStatus === "live");
-  const activeChanges = data.cryptoQuotes.map((item) => item.changePct).filter((value): value is number => value !== null);
-  const averageMove = activeChanges.length ? activeChanges.reduce((sum, value) => sum + value, 0) / activeChanges.length : null;
+  const averageMove = averagePercentChange(data.cryptoQuotes);
 
   return <>
     <section className="hero-section">

@@ -24,7 +24,8 @@ Requirements: Node.js 20.19+ and npm.
 2. Copy .env.example to .env.
 3. Install dependencies: npm install
 4. Start the app: npm run dev
-5. Open http://localhost:5173
+5. Run checks: npm test and npm run build
+6. Open http://localhost:5173
 
 The frontend runs on Vite and the API/WebSocket service runs on port 3001. Crypto and FX adapters work without private credentials. Equities and property data remain clearly marked as not configured until their server-side sources are supplied.
 

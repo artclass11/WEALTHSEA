@@ -14,7 +14,8 @@
     "build": "tsc --noEmit && vite build",
     "start": "tsx server/index.ts",
     "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/marketMath.test.ts"
   },
   "dependencies": {
     "react": "^19.1.1",
