@@ -69,7 +69,7 @@ export function useMarketData() {
           const quote = message.data ? parseBinanceTicker(message.data) : null;
           if (!quote) return;
           setCryptoStatus("live");
-          setCryptoQuotes((current) => current.map((item) => item.symbol === symbol ? quote : item));
+          setCryptoQuotes((current) => current.map((item) => item.symbol === quote.symbol ? quote : item));
         } catch {
           setCryptoStatus("offline");
         }

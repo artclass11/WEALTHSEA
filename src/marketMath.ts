@@ -9,8 +9,9 @@ export const CRYPTO_ASSETS = [
 ] as const;
 
 export function parseBinanceTicker(tick: Record<string, unknown>, observedAt = Date.now()): MarketQuote | null {
-  if (typeof tick.s !== "string") return null;
-  const asset = CRYPTO_ASSETS.find((item) => item.symbol === tick.s.toUpperCase());
+  const rawSymbol = tick.s;
+  if (typeof rawSymbol !== "string") return null;
+  const asset = CRYPTO_ASSETS.find((item) => item.symbol === rawSymbol.toUpperCase());
   if (!asset) return null;
 
   const price = Number(tick.c);
