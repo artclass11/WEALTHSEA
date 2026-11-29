@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMarketData } from "./useMarketData";
 import type { FeedStatus, MarketQuote } from "./types";
 
@@ -70,7 +70,7 @@ function Header({ activeTab, onTab, liveCount }: { activeTab: Tab; onTab: (tab: 
   </header>;
 }
 
-function FlowIllustration({ liveCrypto, equityStatus }: { liveCrypto: number; equityStatus: FeedStatus }) {
+function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, propertyStatus }: { liveCrypto: number; cryptoStatus: FeedStatus; equityStatus: FeedStatus; fxStatus: FeedStatus; propertyStatus: FeedStatus }) {
   return <div className="flow-stage">
     <div className="stage-topline"><span>NETWORK VIEW</span><span className="stage-coordinates">GLOBAL / CROSS-ASSET</span></div>
     <svg className="flow-svg" viewBox="0 0 820 390" role="img" aria-label="Animated network connecting stock, crypto, foreign exchange, property and commodity markets">
@@ -108,9 +108,9 @@ function FlowIllustration({ liveCrypto, equityStatus }: { liveCrypto: number; eq
       <small>{liveCrypto} crypto streams active</small>
     </div>
     <div className="network-node node-stocks"><span className="node-glyph">↗</span><span className="node-name">EQUITIES</span><StatusPill status={equityStatus} /></div>
-    <div className="network-node node-crypto"><span className="node-glyph">◈</span><span className="node-name">CRYPTO</span><StatusPill status={liveCrypto > 0 ? "live" : "connecting"} /></div>
-    <div className="network-node node-fx"><span className="node-glyph">⇄</span><span className="node-name">FX MARKETS</span><StatusPill status="reference" /></div>
-    <div className="network-node node-property"><span className="node-glyph">⌂</span><span className="node-name">PROPERTY</span><StatusPill status="needs-config" /></div>
+    <div className="network-node node-crypto"><span className="node-glyph">◈</span><span className="node-name">CRYPTO</span><StatusPill status={cryptoStatus} /></div>
+    <div className="network-node node-fx"><span className="node-glyph">⇄</span><span className="node-name">FX MARKETS</span><StatusPill status={fxStatus} /></div>
+    <div className="network-node node-property"><span className="node-glyph">⌂</span><span className="node-name">PROPERTY</span><StatusPill status={propertyStatus} /></div>
     <div className="network-node node-commodities"><span className="node-glyph">◌</span><span className="node-name">COMMODITIES</span><StatusPill status="needs-config" /></div>
   </div>;
 }
@@ -123,7 +123,7 @@ function QuoteRow({ quote, currency = "USD" }: { quote: MarketQuote; currency?: 
 }
 
 function AssetCard({ title, eyebrow, status, children, footnote, icon }: {
-  title: string; eyebrow: string; status: FeedStatus; children: React.ReactNode; footnote: string; icon: string;
+  title: string; eyebrow: string; status: FeedStatus; children: ReactNode; footnote: string; icon: string;
 }) {
   return <section className="asset-card">
     <div className="card-heading">
@@ -164,7 +164,7 @@ function Overview({ data }: { data: ReturnType<typeof useMarketData> }) {
         <div><span className="eyebrow">THE BIG PICTURE</span><h2>Markets, connected.</h2></div>
         <span className="section-note">Illustrative activity network <span>01 / 04</span></span>
       </div>
-      <FlowIllustration liveCrypto={liveCrypto} equityStatus={data.equityStatus} />
+      <FlowIllustration liveCrypto={liveCrypto} cryptoStatus={data.cryptoStatus} equityStatus={data.equityStatus} fxStatus={data.fxStatus} propertyStatus={data.property.status} />
       <div className="flow-disclaimer"><span className="info-mark">i</span><span>Streams show connected market observations and activity — not verified net capital inflows or outflows. Line movement is illustrative.</span></div>
     </section>
 
@@ -187,7 +187,7 @@ function Overview({ data }: { data: ReturnType<typeof useMarketData> }) {
         </AssetCard>
         <AssetCard title="Real estate" eyebrow="04 / PROPERTY" status={data.property.status} icon="⌂" footnote={data.property.source ? data.property.source : data.property.message}>
           <div className="property-placeholder">
-            <div className="property-figure"><span>—</span><small>RECORDS RECEIVED</small></div>
+            <div className="property-figure"><span>{data.property.status === "live" ? String(data.property.itemCount) : "—"}</span><small>RECORDS RECEIVED</small></div>
             <p>{data.property.status === "live" ? "Property observations connected." : "Property is local by nature. Connect a licensed or open regional dataset to see verified listings or transactions."}</p>
           </div>
         </AssetCard>
