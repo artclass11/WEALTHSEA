@@ -72,7 +72,7 @@ function Header({ activeTab, onTab, liveCount }: { activeTab: Tab; onTab: (tab: 
 
 function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, propertyStatus, turnover, activityStrength }: { liveCrypto: number; cryptoStatus: FeedStatus; equityStatus: FeedStatus; fxStatus: FeedStatus; propertyStatus: FeedStatus; turnover: number; activityStrength: number }) {
   return <div className="flow-stage">
-    <div className="stage-topline"><span>NETWORK VIEW</span><span className="stage-coordinates">SELECTED CRYPTO PAIRS · 24H QUOTE VOLUME ≈ " + formatCompact(turnover) + " USDT</span></div>
+    <div className="stage-topline"><span>NETWORK VIEW</span><span className="stage-coordinates">SELECTED CRYPTO PAIRS · 24H QUOTE VOLUME ≈ {formatCompact(turnover)} USDT</span></div>
     <svg className="flow-svg" viewBox="0 0 820 390" role="img" aria-label="Animated network connecting stock, crypto, foreign exchange, property and commodity markets">
       <defs>
         <linearGradient id="flowA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#59e3ba" stopOpacity=".08" /><stop offset="55%" stopColor="#5bd9d1" stopOpacity=".8" /><stop offset="100%" stopColor="#6d8fff" stopOpacity=".18" /></linearGradient>

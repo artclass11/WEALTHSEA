@@ -18,7 +18,7 @@ WEALTHSEA is a visualization and data-integration project, not a market-data ven
 - Frankfurter explicitly describes its data as reference rates, not live trading quotes. Its provider observations can update at different intervals.
 - Real-estate listing and transaction data are fragmented by country, region, licensing, and publication schedule. There is no assumed universal, free, real-time property feed in this project.
 
-The animated network is an illustration of observed market activity and connected data feeds. It must not be described as measured cross-asset capital allocation unless a future adapter supplies a validated flow dataset with a documented definition, unit, period, and source.
+The animated network is an illustration of observed market activity and connected data feeds. Its initial intensity responds to the aggregate 24-hour quote volume of the selected Binance crypto pairs only; it is not normalized against other asset classes. It must not be described as measured cross-asset capital allocation unless a future adapter supplies a validated flow dataset with a documented definition, unit, period, and source.
 
 ## Real-estate feed contract
 
