@@ -1,4 +1,4 @@
-export type FeedStatus = "live" | "reference" | "needs-config" | "connecting" | "offline";
+export type FeedStatus = "live" | "connected" | "reference" | "needs-config" | "connecting" | "offline";
 
 export interface MarketQuote {
   symbol: string;

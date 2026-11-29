@@ -31,6 +31,7 @@ function formatTime(value: string | null) {
 function statusLabel(status: FeedStatus) {
   switch (status) {
     case "live": return "LIVE";
+    case "connected": return "CONNECTED";
     case "reference": return "REFERENCE";
     case "needs-config": return "NEEDS SOURCE";
     case "connecting": return "CONNECTING";

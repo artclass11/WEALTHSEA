@@ -31,6 +31,14 @@ let upstream: WebSocket | undefined;
 let reconnectTimer: NodeJS.Timeout | undefined;
 let retryDelay = 1_000;
 let stopping = false;
+let lastEquityTradeAt = 0;
+const equityFreshnessTimer = setInterval(() => {
+  if (serverStatus.equities === "live" && lastEquityTradeAt > 0 && Date.now() - lastEquityTradeAt > 120_000) {
+    serverStatus.equities = "connected";
+    serverStatus.equitiesMessage = "Authenticated · waiting for the next trade";
+    publishStatus();
+  }
+}, 30_000);
 
 function send(client: WebSocket, payload: unknown) {
   if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(payload));
@@ -72,8 +80,8 @@ function connectAlpaca() {
       const event = item as Record<string, unknown>;
 
       if (event.T === "success" && event.msg === "authenticated") {
-        serverStatus.equities = "live";
-        serverStatus.equitiesMessage = "Authenticated · Alpaca IEX";
+        serverStatus.equities = "connected";
+        serverStatus.equitiesMessage = "Authenticated · Alpaca IEX · awaiting trades";
         publishStatus();
         socket.send(JSON.stringify({ action: "subscribe", trades: SYMBOLS }));
         retryDelay = 1_000;
@@ -88,6 +96,12 @@ function connectAlpaca() {
       }
 
       if (event.T === "t" && typeof event.S === "string" && typeof event.p === "number") {
+        lastEquityTradeAt = Date.now();
+        if (serverStatus.equities !== "live") {
+          serverStatus.equities = "live";
+          serverStatus.equitiesMessage = "Recent trade received · Alpaca IEX";
+          publishStatus();
+        }
         const tick: StockTick = {
           symbol: event.S,
           price: event.p,
@@ -152,7 +166,7 @@ async function propertyFeed(response: ServerResponse) {
     }
     json(response, 200, {
       configured: true,
-      status: "live",
+      status: "connected",
       source: payload.source ?? "Configured property source",
       refreshedAt: new Date().toISOString(),
       items: payload.items.slice(0, 100)
@@ -219,7 +233,7 @@ const server = createServer(async (request, response) => {
         crypto: { status: "client-websocket", provider: "Binance public market streams" },
         forex: { status: "reference", provider: "Frankfurter v2" },
         equities: { status: serverStatus.equities, provider: "Alpaca IEX", message: serverStatus.equitiesMessage },
-        realEstate: { status: PROPERTY_URL ? "configured" : "needs-config", provider: "User-configured source" }
+        realEstate: { status: PROPERTY_URL ? "connected" : "needs-config", provider: "User-configured source" }
       }
     });
     return;
@@ -271,6 +285,7 @@ server.listen(PORT, () => {
 function shutdown() {
   stopping = true;
   if (reconnectTimer) clearTimeout(reconnectTimer);
+  clearInterval(equityFreshnessTimer);
   upstream?.close();
   for (const client of clients) client.close();
   server.close();
