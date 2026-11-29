@@ -31,5 +31,11 @@
     "concurrently": "^9.2.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/artclass11/WEALTHSEA.git"
+  },
+  "homepage": "https://github.com/artclass11/WEALTHSEA"
 }

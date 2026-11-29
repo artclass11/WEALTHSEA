@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FeedStatus, FxRate, MarketQuote, PropertyFeedState } from "./types";
 
 const CRYPTO = [
@@ -34,6 +34,7 @@ export function useMarketData() {
     }))
   );
   const [cryptoStatus, setCryptoStatus] = useState<FeedStatus>("connecting");
+  const lastCryptoTick = useRef<number | null>(null);
   const [equityQuotes, setEquityQuotes] = useState<MarketQuote[]>([]);
   const [equityStatus, setEquityStatus] = useState<FeedStatus>("needs-config");
   const [equityMessage, setEquityMessage] = useState("Add Alpaca credentials on the server to enable equities");
@@ -82,6 +83,7 @@ export function useMarketData() {
             source: "Binance · 24h ticker",
             status: "live"
           };
+          lastCryptoTick.current = Date.now();
           setCryptoStatus("live");
           setCryptoQuotes((current) => current.map((item) => item.symbol === symbol ? quote : item));
         } catch {
@@ -102,12 +104,16 @@ export function useMarketData() {
     return () => {
       stopped = true;
       if (retryTimer) clearTimeout(retryTimer);
+      clearInterval(freshnessTimer);
       socket?.close();
     };
   }, []);
 
   useEffect(() => {
     let stopped = false;
+    const freshnessTimer = setInterval(() => {
+      if (lastCryptoTick.current !== null && Date.now() - lastCryptoTick.current > 30_000) setCryptoStatus("offline");
+    }, 5_000);
     let socket: WebSocket | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -227,7 +233,8 @@ export function useMarketData() {
     };
 
     void loadPropertyStatus();
-    return () => { stopped = true; };
+    const interval = setInterval(() => void loadPropertyStatus(), 60_000);
+    return () => { stopped = true; clearInterval(interval); };
   }, []);
 
   return {

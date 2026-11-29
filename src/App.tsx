@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useMarketData } from "./useMarketData";
 import type { FeedStatus, MarketQuote } from "./types";
 
@@ -70,9 +70,9 @@ function Header({ activeTab, onTab, liveCount }: { activeTab: Tab; onTab: (tab: 
   </header>;
 }
 
-function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, propertyStatus }: { liveCrypto: number; cryptoStatus: FeedStatus; equityStatus: FeedStatus; fxStatus: FeedStatus; propertyStatus: FeedStatus }) {
+function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, propertyStatus, turnover, activityStrength }: { liveCrypto: number; cryptoStatus: FeedStatus; equityStatus: FeedStatus; fxStatus: FeedStatus; propertyStatus: FeedStatus; turnover: number; activityStrength: number }) {
   return <div className="flow-stage">
-    <div className="stage-topline"><span>NETWORK VIEW</span><span className="stage-coordinates">GLOBAL / CROSS-ASSET</span></div>
+    <div className="stage-topline"><span>NETWORK VIEW</span><span className="stage-coordinates">SELECTED CRYPTO PAIRS · 24H QUOTE VOLUME ≈ " + formatCompact(turnover) + " USDT</span></div>
     <svg className="flow-svg" viewBox="0 0 820 390" role="img" aria-label="Animated network connecting stock, crypto, foreign exchange, property and commodity markets">
       <defs>
         <linearGradient id="flowA" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#59e3ba" stopOpacity=".08" /><stop offset="55%" stopColor="#5bd9d1" stopOpacity=".8" /><stop offset="100%" stopColor="#6d8fff" stopOpacity=".18" /></linearGradient>
@@ -83,7 +83,7 @@ function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, pr
       <g className="orbit orbit-one"><ellipse cx="414" cy="194" rx="170" ry="76" /></g>
       <g className="orbit orbit-two"><ellipse cx="414" cy="194" rx="266" ry="124" /></g>
       <g className="orbit orbit-three"><ellipse cx="414" cy="194" rx="355" ry="166" /></g>
-      <g className="flow-lines">
+      <g className="flow-lines" style={{ strokeWidth: 1 + activityStrength * 1.8, opacity: 0.22 + activityStrength * 0.78 } as CSSProperties}>
         <path d="M126 84 C225 82 260 152 382 184" stroke="url(#flowA)" />
         <path d="M690 72 C585 76 555 145 447 181" stroke="url(#flowB)" />
         <path d="M102 302 C216 303 284 238 383 207" stroke="url(#flowB)" />
@@ -105,7 +105,7 @@ function FlowIllustration({ liveCrypto, cryptoStatus, equityStatus, fxStatus, pr
     <div className="core-label">
       <span className="core-kicker">MARKET PULSE</span>
       <strong>WEALTH<span>SEA</span></strong>
-      <small>{liveCrypto} crypto streams active</small>
+      <small>{liveCrypto} streams · {formatCompact(turnover)} USDT 24h</small>
     </div>
     <div className="network-node node-stocks"><span className="node-glyph">↗</span><span className="node-name">EQUITIES</span><StatusPill status={equityStatus} /></div>
     <div className="network-node node-crypto"><span className="node-glyph">◈</span><span className="node-name">CRYPTO</span><StatusPill status={cryptoStatus} /></div>
@@ -137,6 +137,8 @@ function AssetCard({ title, eyebrow, status, children, footnote, icon }: {
 
 function Overview({ data }: { data: ReturnType<typeof useMarketData> }) {
   const liveCrypto = data.cryptoQuotes.filter((item) => item.price !== null).length;
+  const totalCryptoVolume = data.cryptoQuotes.reduce((sum, item) => sum + (item.volume ?? 0), 0);
+  const activityStrength = Math.min(1, Math.max(0, Math.log10(totalCryptoVolume + 1) / 12));
   const liveFeeds = Number(data.cryptoStatus === "live") + Number(data.equityStatus === "live");
   const activeChanges = data.cryptoQuotes.map((item) => item.changePct).filter((value): value is number => value !== null);
   const averageMove = activeChanges.length ? activeChanges.reduce((sum, value) => sum + value, 0) / activeChanges.length : null;
@@ -164,7 +166,7 @@ function Overview({ data }: { data: ReturnType<typeof useMarketData> }) {
         <div><span className="eyebrow">THE BIG PICTURE</span><h2>Markets, connected.</h2></div>
         <span className="section-note">Illustrative activity network <span>01 / 04</span></span>
       </div>
-      <FlowIllustration liveCrypto={liveCrypto} cryptoStatus={data.cryptoStatus} equityStatus={data.equityStatus} fxStatus={data.fxStatus} propertyStatus={data.property.status} />
+      <FlowIllustration liveCrypto={liveCrypto} cryptoStatus={data.cryptoStatus} equityStatus={data.equityStatus} fxStatus={data.fxStatus} propertyStatus={data.property.status} turnover={totalCryptoVolume} activityStrength={activityStrength} />
       <div className="flow-disclaimer"><span className="info-mark">i</span><span>Streams show connected market observations and activity — not verified net capital inflows or outflows. Line movement is illustrative.</span></div>
     </section>
 
