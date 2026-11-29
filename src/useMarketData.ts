@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FeedStatus, FxRate, MarketQuote, PropertyFeedState } from "./types";
 
 const CRYPTO = [
@@ -34,7 +34,6 @@ export function useMarketData() {
     }))
   );
   const [cryptoStatus, setCryptoStatus] = useState<FeedStatus>("connecting");
-  const lastCryptoTick = useRef<number | null>(null);
   const [equityQuotes, setEquityQuotes] = useState<MarketQuote[]>([]);
   const [equityStatus, setEquityStatus] = useState<FeedStatus>("needs-config");
   const [equityMessage, setEquityMessage] = useState("Add Alpaca credentials on the server to enable equities");
@@ -54,6 +53,11 @@ export function useMarketData() {
     let socket: WebSocket | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let retryDelay = 1_000;
+    let lastMessageAt = Date.now();
+
+    const freshnessTimer = setInterval(() => {
+      if (Date.now() - lastMessageAt > 30_000) setCryptoStatus("offline");
+    }, 5_000);
 
     const connect = () => {
       if (stopped) return;
@@ -62,9 +66,11 @@ export function useMarketData() {
 
       socket.onopen = () => {
         retryDelay = 1_000;
+        lastMessageAt = Date.now();
       };
 
       socket.onmessage = (event) => {
+        lastMessageAt = Date.now();
         try {
           const message = JSON.parse(String(event.data)) as { data?: Record<string, unknown> };
           const tick = message.data;
@@ -83,7 +89,6 @@ export function useMarketData() {
             source: "Binance · 24h ticker",
             status: "live"
           };
-          lastCryptoTick.current = Date.now();
           setCryptoStatus("live");
           setCryptoQuotes((current) => current.map((item) => item.symbol === symbol ? quote : item));
         } catch {
@@ -111,9 +116,6 @@ export function useMarketData() {
 
   useEffect(() => {
     let stopped = false;
-    const freshnessTimer = setInterval(() => {
-      if (lastCryptoTick.current !== null && Date.now() - lastCryptoTick.current > 30_000) setCryptoStatus("offline");
-    }, 5_000);
     let socket: WebSocket | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -208,9 +210,11 @@ export function useMarketData() {
 
   useEffect(() => {
     let stopped = false;
+
     const loadPropertyStatus = async () => {
       try {
         const response = await fetch("/api/property-feed");
+        if (!response.ok) throw new Error("Property feed HTTP " + response.status);
         const payload = await response.json() as {
           configured?: boolean;
           status?: FeedStatus;
@@ -234,7 +238,10 @@ export function useMarketData() {
 
     void loadPropertyStatus();
     const interval = setInterval(() => void loadPropertyStatus(), 60_000);
-    return () => { stopped = true; clearInterval(interval); };
+    return () => {
+      stopped = true;
+      clearInterval(interval);
+    };
   }, []);
 
   return {
