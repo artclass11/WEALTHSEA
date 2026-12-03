@@ -1,3 +1,25 @@
+# WEALTHSEA — Market Activity Observatory
+
+An open-source visualization of market activity across crypto, equities, FX, property and other asset classes.
+
+<p align="center">
+<a href="https://github.com/artclass11/WEALTHSEA/archive/refs/heads/main.zip"><img alt="Download Source ZIP" src="https://img.shields.io/badge/Download-Source%20ZIP-1F6FEB?style=for-the-badge"></a>
+<a href="https://github.com/artclass11/WEALTHSEA#start-locally"><img alt="Open Local Quick Start" src="https://img.shields.io/badge/Open-Local%20Quick%20Start-0F766E?style=for-the-badge"></a>
+<a href="https://github.com/artclass11/WEALTHSEA/blob/main/docs/DATA-SOURCES.md"><img alt="Open Data Sources" src="https://img.shields.io/badge/Open-Data%20Sources-4B5563?style=for-the-badge"></a>
+<a href="https://www.instagram.com/amormagics/"><img alt="Contact Instagram" src="https://img.shields.io/badge/Contact-Instagram-C13584?style=for-the-badge"></a>
+</p>
+
+**Status:** Self-hosted application. Visualized observations are not proof of net capital moving between asset classes; feed coverage depends on provider access.
+
+The source ZIP contains project files, not a prebuilt installer. A public hosted API is not claimed.
+
+**Interested in acquiring, licensing or partnering on this project?** [Contact @amormagics on Instagram](https://www.instagram.com/amormagics/).
+
+## Project documentation
+
+<details>
+<summary>Open full setup instructions, technical documentation and project details</summary>
+
 # WEALTHSEA
 
 **A live observatory of market activity — across assets, regions, and economies.**
@@ -81,3 +103,6 @@ The next milestones are historical context, stale-data detection, open property-
 ## Disclaimer
 
 WEALTHSEA is an information and visualization project, not investment, legal, tax, or real-estate advice. Data can be delayed, incomplete, revised, or unavailable. Verify important figures with the original provider before acting.
+
+
+</details>
